@@ -11,7 +11,11 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" data-theme={project.colorMode}>
+    <html
+      lang="en"
+      data-theme={project.colorMode}
+      style={{ "--primary": project.primaryColor } as React.CSSProperties}
+    >
       <body>{children}</body>
     </html>
   );

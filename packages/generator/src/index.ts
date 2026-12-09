@@ -22,6 +22,11 @@ export interface CreateProjectOptions {
 }
 
 const templateRoot = fileURLToPath(new URL("../../templates", import.meta.url));
+const themePrimaryColors = {
+  midnight: "#536dfe",
+  forest: "#2f7a52",
+  orchid: "#8b5cf6",
+} as const;
 
 function moduleList(presetId: IndustryId, requested?: string[]): string[] {
   const preset = getPreset(presetId);
@@ -60,7 +65,15 @@ async function schemaFor(
   for (const model of selected)
     if (!models.has(model))
       throw new Error(`The ${industry} schema has no model named ${model}.`);
-  return `${header}\n\n${[...selected].map((model) => models.get(model)).join("\n\n")}\n`;
+  const selectedModelDefinitions = [...selected].map((model) => {
+    const definition = models.get(model)!;
+    const lines = definition.split("\n").filter((line) => {
+      const field = line.match(/^\s+\w+\s+(\w+)(?:\[\]|\?)?(?:\s|$)/);
+      return !(field && models.has(field[1]!) && !selected.has(field[1]!));
+    });
+    return lines.join("\n");
+  });
+  return `${header}\n\n${selectedModelDefinitions.join("\n\n")}\n`;
 }
 
 async function migrationFor(
@@ -103,13 +116,18 @@ export async function createProject(
   options: CreateProjectOptions,
 ): Promise<string> {
   const preset = getPreset(options.industry);
+  const themePreset = options.themePreset ?? "studio";
   const config = ProjectConfigSchema.parse({
     generatorVersion: "0.1.0",
     businessName: options.businessName,
     industry: options.industry,
-    primaryColor: options.primaryColor ?? preset.theme.primaryColor,
+    primaryColor:
+      options.primaryColor ??
+      (themePreset === "studio"
+        ? preset.theme.primaryColor
+        : themePrimaryColors[themePreset]),
     currency: (options.currency ?? preset.theme.currency).toUpperCase(),
-    themePreset: options.themePreset ?? "studio",
+    themePreset,
     colorMode: options.colorMode ?? "light",
     modules: moduleList(options.industry, options.modules),
   });

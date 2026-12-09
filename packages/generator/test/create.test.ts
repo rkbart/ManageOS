@@ -19,18 +19,25 @@ test("creates complete independent gym and salon source trees", async () => {
       industry: "gym",
       modules: ["classes"],
       currency: "PHP",
+      themePreset: "forest",
     });
     const salon = await createProject({
       targetDir: path.join(root, "salon"),
       businessName: "Bella Salon",
       industry: "salon",
-      modules: ["appointments"],
+      modules: ["appointments", "inventory"],
       themePreset: "orchid",
       colorMode: "dark",
     });
     const gymConfig = JSON.parse(
       await readFile(path.join(gym, "manageos.json"), "utf8"),
-    ) as { modules: string[]; industry: string; currency: string };
+    ) as {
+      modules: string[];
+      industry: string;
+      currency: string;
+      themePreset: string;
+      primaryColor: string;
+    };
     const salonConfig = JSON.parse(
       await readFile(path.join(salon, "manageos.json"), "utf8"),
     ) as {
@@ -42,6 +49,8 @@ test("creates complete independent gym and salon source trees", async () => {
     assert.equal(gymConfig.industry, "gym");
     assert.ok(gymConfig.modules.includes("trainers"));
     assert.equal(gymConfig.currency, "PHP");
+    assert.equal(gymConfig.themePreset, "forest");
+    assert.equal(gymConfig.primaryColor, "#2f7a52");
     assert.equal(salonConfig.industry, "salon");
     assert.ok(salonConfig.modules.includes("staff"));
     assert.equal(salonConfig.themePreset, "orchid");
@@ -60,8 +69,9 @@ test("creates complete independent gym and salon source trees", async () => {
     assert.doesNotMatch(gymSchema, /model Payment/);
     assert.match(salonSchema, /model Appointment/);
     assert.doesNotMatch(salonSchema, /model Member\s/);
-    assert.doesNotMatch(salonSchema, /model InventoryItem/);
+    assert.match(salonSchema, /model InventoryItem/);
     assert.doesNotMatch(salonSchema, /model Payment/);
+    assert.doesNotMatch(salonSchema, /\bPayment\[\]/);
     assert.match(
       await readFile(path.join(gym, "README.md"), "utf8"),
       /Titan Gym/,

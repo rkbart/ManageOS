@@ -10,9 +10,9 @@
     "build": "prisma generate && next build",
     "start": "next start",
     "test": "vitest run",
-    "db:verify": "tsx tests/crud-workflows.ts",
+    "db:verify": "node --import tsx tests/crud-workflows.ts",
     "db:migrate": "prisma migrate deploy",
-    "db:seed": "tsx prisma/seed.ts",
+    "db:seed": "node --import tsx prisma/seed.ts",
     "db:setup": "npm run db:generate && prisma migrate deploy && npm run db:seed",
     "db:generate": "prisma generate"
   },

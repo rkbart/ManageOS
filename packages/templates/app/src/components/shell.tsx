@@ -4,6 +4,7 @@ import { industry } from "@/generated/industry";
 import { project } from "@/generated/project";
 import type { currentUser } from "@/lib/auth";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { NavigationLink } from "@/components/navigation-link";
 import { moduleEnabled } from "@/lib/modules";
 
 type User = NonNullable<Awaited<ReturnType<typeof currentUser>>>;
@@ -37,21 +38,21 @@ export function AppShell({
         <nav aria-label="Main navigation">
           <span className="nav-label">Workspace</span>
           {navigation.map((item) => (
-            <Link
+            <NavigationLink
               className="nav-link"
-              href={item.href === "/dashboard" ? "/dashboard" : item.href}
+              href={item.href}
               key={item.module}
             >
               {item.label}
-            </Link>
+            </NavigationLink>
           ))}
         </nav>
         {user.role === "ADMIN" && (
           <nav aria-label="Administration">
             <span className="nav-label">Administration</span>
-            <Link className="nav-link" href="/settings/users">
+            <NavigationLink className="nav-link" href="/settings/users">
               Team access
-            </Link>
+            </NavigationLink>
           </nav>
         )}
         <div className="sidebar-bottom">
@@ -89,11 +90,22 @@ export function AppShell({
           </div>
           <nav className="mobile-nav" aria-label="Main navigation">
             {navigation.map((item) => (
-              <Link href={item.href} key={item.module}>
+              <NavigationLink
+                className="mobile-nav-link"
+                href={item.href}
+                key={item.module}
+              >
                 {item.label}
-              </Link>
+              </NavigationLink>
             ))}
-            {user.role === "ADMIN" && <Link href="/settings/users">Team</Link>}
+            {user.role === "ADMIN" && (
+              <NavigationLink
+                className="mobile-nav-link"
+                href="/settings/users"
+              >
+                Team
+              </NavigationLink>
+            )}
           </nav>
         </header>
         {children}

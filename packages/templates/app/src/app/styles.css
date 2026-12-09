@@ -9,7 +9,7 @@
   --muted: #667487;
   --line: #e1e7ef;
   --line-strong: #cfd8e4;
-  --primary: #2563eb;
+  --primary: #8b5cf6;
   --primary-ink: #ffffff;
   --danger: #b42332;
   --success: #16724a;
@@ -149,8 +149,10 @@ html[data-theme="dark"] {
   background: var(--surface-muted);
   color: var(--ink);
 }
-.nav-link[href="/dashboard"] {
+.nav-link[aria-current="page"] {
+  background: color-mix(in srgb, var(--primary) 10%, var(--surface));
   color: var(--primary);
+  font-weight: 650;
 }
 .sidebar-bottom {
   margin-top: auto;
@@ -806,7 +808,7 @@ tbody tr:hover {
     grid-row: 1;
   }
 }
-@media (max-width: 700px) {
+@media (max-width: 900px) {
   .app-shell {
     display: block;
   }
@@ -840,17 +842,25 @@ tbody tr:hover {
     overflow-x: auto;
     scrollbar-width: thin;
   }
-  .mobile-nav a {
+  .mobile-nav-link {
     flex: none;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
     padding: 6px 9px;
     border-radius: 7px;
     color: var(--muted);
     font-size: 11px;
   }
-  .mobile-nav a:hover,
-  .mobile-nav a:focus-visible {
+  .mobile-nav-link:hover,
+  .mobile-nav-link:focus-visible {
     background: var(--surface-muted);
     color: var(--primary);
+  }
+  .mobile-nav-link[aria-current="page"] {
+    background: color-mix(in srgb, var(--primary) 11%, var(--surface));
+    color: var(--primary);
+    font-weight: 650;
   }
   .mobile-header .brand {
     padding: 0;
