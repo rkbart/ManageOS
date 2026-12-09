@@ -1,0 +1,91 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma-client"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String   @default("STAFF")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Client {
+  id           String        @id @default(cuid())
+  name         String
+  email        String        @unique
+  phone        String?
+  notes        String?
+  appointments Appointment[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model Service {
+  id            String        @id @default(cuid())
+  name          String
+  priceCents    Int
+  durationMinutes Int
+  appointments  Appointment[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+model Staff {
+  id           String        @id @default(cuid())
+  name         String
+  email        String        @unique
+  specialty    String?
+  active       Boolean       @default(true)
+  appointments Appointment[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model Appointment {
+  id        String   @id @default(cuid())
+  clientId  String
+  serviceId String
+  staffId   String
+  startsAt  DateTime
+  status    String   @default("scheduled")
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  service   Service  @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  staff     Staff    @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  payments  Payment[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([startsAt, status])
+  @@index([staffId, startsAt])
+  @@index([clientId, startsAt])
+}
+
+model Payment {
+  id            String      @id @default(cuid())
+  appointmentId String
+  amountCents  Int
+  paidAt        DateTime
+  status        String      @default("paid")
+  appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Restrict)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  @@index([paidAt, status])
+  @@index([appointmentId, paidAt])
+}
+
+model InventoryItem {
+  id           String   @id @default(cuid())
+  name         String
+  quantity     Int
+  reorderLevel Int
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  @@index([quantity, reorderLevel])
+}

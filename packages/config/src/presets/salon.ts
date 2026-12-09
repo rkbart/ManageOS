@@ -1,0 +1,133 @@
+import type { IndustryPreset } from "../schema.js";
+import { salonResources } from "./salon-resources.js";
+
+export const salonPreset: IndustryPreset = {
+  id: "salon",
+  displayName: "Salon",
+  defaultAppName: "Salon Management",
+  terminology: { customer: "Client", service: "Service", staff: "Stylist" },
+  navigation: [
+    "Dashboard",
+    "Clients",
+    "Services",
+    "Appointments",
+    "Staff",
+    "Payments",
+    "Inventory",
+    "Reports",
+  ].map((label) => ({
+    label,
+    href: `/${label.toLowerCase()}`,
+    module: label.toLowerCase(),
+  })),
+  dashboardWidgets: [
+    {
+      id: "clients-total",
+      title: "Total Clients",
+      metric: "clientCount",
+      module: "clients",
+      visualization: "stat",
+    },
+    {
+      id: "appointments-today",
+      title: "Today's Appointments",
+      metric: "todayAppointments",
+      module: "appointments",
+      visualization: "stat",
+    },
+    {
+      id: "staff-available",
+      title: "Available Staff",
+      metric: "availableStaff",
+      module: "staff",
+      visualization: "stat",
+    },
+    {
+      id: "revenue-month",
+      title: "Monthly Revenue",
+      metric: "monthlyRevenue",
+      module: "payments",
+      visualization: "bar",
+    },
+  ],
+  modules: [
+    {
+      id: "dashboard",
+      name: "Dashboard",
+      description: "Salon overview",
+      required: true,
+      dependencies: [],
+    },
+    {
+      id: "clients",
+      name: "Clients",
+      description: "Client records",
+      required: true,
+      dependencies: [],
+    },
+    {
+      id: "services",
+      name: "Services",
+      description: "Salon service catalog",
+      required: true,
+      dependencies: [],
+    },
+    {
+      id: "appointments",
+      name: "Appointments",
+      description: "Appointment scheduling",
+      required: true,
+      dependencies: ["clients", "services", "staff"],
+    },
+    {
+      id: "staff",
+      name: "Staff",
+      description: "Stylist records and availability",
+      required: false,
+      dependencies: [],
+    },
+    {
+      id: "payments",
+      name: "Payments",
+      description: "Payment records",
+      required: false,
+      dependencies: ["appointments"],
+    },
+    {
+      id: "inventory",
+      name: "Inventory",
+      description: "Salon supplies",
+      required: false,
+      dependencies: [],
+    },
+    {
+      id: "reports",
+      name: "Reports",
+      description: "Business reports",
+      required: false,
+      dependencies: ["payments"],
+    },
+  ],
+  resources: salonResources,
+  theme: { primaryColor: "#be185d", currency: "USD" },
+  models: [
+    { name: "Client", fields: ["name", "email", "phone", "notes"] },
+    { name: "Service", fields: ["name", "price", "durationMinutes"] },
+    { name: "Staff", fields: ["name", "email", "specialty", "active"] },
+    {
+      name: "Appointment",
+      fields: ["clientId", "serviceId", "staffId", "startsAt", "status"],
+    },
+    {
+      name: "Payment",
+      fields: ["appointmentId", "amount", "paidAt", "status"],
+    },
+    { name: "InventoryItem", fields: ["name", "quantity", "reorderLevel"] },
+  ],
+  workflows: [
+    "Schedule an appointment with a client, service, and stylist",
+    "Track stylist availability",
+    "Record appointment payments",
+    "Monitor inventory and reorder levels",
+  ],
+};

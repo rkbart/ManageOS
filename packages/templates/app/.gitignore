@@ -1,0 +1,8 @@
+node_modules/
+.next/
+src/generated/prisma-client/
+out/
+*.db
+*.db-journal
+.env*
+!.env.example

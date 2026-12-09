@@ -1,0 +1,19 @@
+{
+  "name": "manageos",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Deterministic business application generator",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace @manageos/config && npm run build --workspace @manageos/generator && npm run build --workspace @manageos/cli",
+    "test": "npm run build && npm run test --workspace @manageos/config && npm run test --workspace @manageos/generator && npm run test --workspace @manageos/cli",
+    "verify:generated": "npm run build && node tests/verify-generated-builds.mjs"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "license": "MIT"
+}
